@@ -1,6 +1,6 @@
 import express from "express";
 import { protectRoute } from "../middlewares/auth.middleware.js";
-import {getUsersOfSidebar,getMessages} from "../controllers/message.controller.js";
+import {getUsersOfSidebar,getMessages,sendMessage} from "../controllers/message.controller.js";
 const router = express.Router();
 
 router.get("/users", protectRoute, getUsersOfSidebar);

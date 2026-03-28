@@ -4,10 +4,18 @@ import messageRoutes from "./src/routes/message.route.js";
 import dotenv from "dotenv";
 import { connectDB } from "./src/lib/db.js";
 import cookieParser from "cookie-parser";
+import cors from "cors";
+
 
 dotenv.config();
 
 const app = express();
+
+app.use(cors({
+  origin: process.env.CLIENT_URL,
+  credentials: true
+}));
+
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
