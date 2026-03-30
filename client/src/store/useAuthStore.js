@@ -26,4 +26,35 @@ export const useAuthStore = create((set) => ({
       set({ isSigningUp: false });
     }
   },
+  login: async (formData) => {
+    set({ isLoggingIn: true });
+    try {
+      const res = await axiosInstance.post("/auth/login", formData);
+      toast.success("Login successful!");
+      set({ authUser: res.data, isLoggingIn: false });
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Login failed");
+      set({ isLoggingIn: false });
+    }
+  },
+  logout: async () => {
+    try {
+      await axiosInstance.post("/auth/logout");
+      toast.success("Logged out successfully!");
+      set({ authUser: null });
+    } catch (error) {
+      toast.error("Logout failed");
+    }
+  },
+  updateProfile: async (formData) => {
+    set({ isUpdatingProfile: true });
+    try {
+      const res = await axiosInstance.put("/auth/profile", formData);
+      toast.success("Profile updated successfully!");
+      set({ authUser: res.data, isUpdatingProfile: false });
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Profile update failed");
+      set({ isUpdatingProfile: false });
+    }
+  },
 }));

@@ -48,34 +48,33 @@ export const signup = async (req, res) => {
 export const login = async (req, res) => {
   const { email, password } = req.body;
   try {
-    if(!email || !password){
+    if (!email || !password) {
       res.status(400).json({ error: "Please fill all the fields" });
     }
-    if(password.length < 6){
-      res.status(400).json({ error: "Password must be at least 6 characters long" });
+    if (password.length < 6) {
+      res
+        .status(400)
+        .json({ error: "Password must be at least 6 characters long" });
     }
-    const user = await User.findOne({email});
-    if(!user){
+    const user = await User.findOne({ email });
+    if (!user) {
       res.status(400).json({
-        error: "user with this email does not exist"
-      })
+        error: "user with this email does not exist",
+      });
     }
     const isPasswordMatch = await bcrypt.compare(password, user.password);
-    if(!isPasswordMatch){
+    if (!isPasswordMatch) {
       res.status(400).json({
-        error: "Invalid password"
-      })
+        error: "Invalid password",
+      });
     }
-    generateJWT(user._id,res);
-    res.status(200).json
-    (
-      {
+    generateJWT(user._id, res);
+    res.status(200).json({
       _id: user._id,
       fullName: user.fullName,
       email: user.email,
       profilePic: user.profilePic,
-      }
-    );
+    });
   } catch (error) {
     console.log("Error in the login controller", error.message);
     res.status(500).json({ error: "Server error" });
@@ -95,16 +94,18 @@ export const updateProfile = async (req, res) => {
   try {
     const { profilePic } = req.body;
     if (!profilePic) {
-      return res.status(400).json({ error: "Please provide a profile picture" });
+      return res
+        .status(400)
+        .json({ error: "Please provide a profile picture" });
     }
     const userId = req.user._id;
     const uploadResponse = await cloudinary.uploader.upload(profilePic, {
-      folder: "chat-app/profile-pics",
+      folder: "chat_app_profile",
     });
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { profilePic: uploadResponse.secure_url },
-      { new: true }
+      { new: true },
     );
     res.status(200).json({
       _id: updatedUser._id,
@@ -112,12 +113,11 @@ export const updateProfile = async (req, res) => {
       email: updatedUser.email,
       profilePic: updatedUser.profilePic,
     });
-
   } catch (error) {
     console.log("Error in the updateProfile controller", error.message);
     res.status(500).json({ error: "Server error" });
   }
-}
+};
 
 export const check = (req, res) => {
   // the req object contains the authenticated user information this is set by the protectRoute middleware
