@@ -49,27 +49,25 @@ export const login = async (req, res) => {
   const { email, password } = req.body;
   try {
     if (!email || !password) {
-      res.status(400).json({ error: "Please fill all the fields" });
+      return res.status(400).json({ error: "Please fill all the fields" });
     }
-    if (password.length < 6) {
-      res
-        .status(400)
-        .json({ error: "Password must be at least 6 characters long" });
-    }
+
     const user = await User.findOne({ email });
     if (!user) {
-      res.status(400).json({
+      return res.status(400).json({
         error: "user with this email does not exist",
       });
     }
+
     const isPasswordMatch = await bcrypt.compare(password, user.password);
     if (!isPasswordMatch) {
-      res.status(400).json({
+      return res.status(400).json({
         error: "Invalid password",
       });
     }
+
     generateJWT(user._id, res);
-    res.status(200).json({
+    return res.status(200).json({
       _id: user._id,
       fullName: user.fullName,
       email: user.email,
@@ -84,9 +82,9 @@ export const login = async (req, res) => {
 export const logout = (req, res) => {
   try {
     res.cookie("jwt", "", { maxAge: 0 });
-    res.status(200).json({ message: "Logout successfully" });
+    return res.status(200).json({ message: "Logout successfully" });
   } catch (error) {
-    res.status(500).json({ error: "Server error at logout controller" });
+    return res.status(500).json({ error: "Server error at logout controller" });
   }
 };
 
