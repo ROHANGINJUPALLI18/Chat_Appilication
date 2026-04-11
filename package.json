@@ -20,9 +20,8 @@
   "bugs": {
     "url": "https://github.com/ROHANGINJUPALLI18/Chat_Appilication/issues"
   },
-  "homepage": "https://github.com/ROHANGINJUPALLI18/Chat_Appilication#readme"
-  ,
-  "devDependencies": {
+  "homepage": "https://github.com/ROHANGINJUPALLI18/Chat_Appilication#readme",
+  "dependencies": {
     "concurrently": "^9.2.1"
   }
 }
