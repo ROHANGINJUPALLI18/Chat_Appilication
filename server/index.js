@@ -9,17 +9,35 @@ import { io, server, app } from "./src/lib/Socket.js";
 
 dotenv.config();
 
-const allowedOrigins = (process.env.CLIENT_URL || "")
-  .split(",")
-  .map((origin) => origin.trim())
+const normalizeOrigin = (value) => (value || "").trim().replace(/\/+$/, "");
+
+const allowedOrigins = [
+  ...(process.env.CLIENT_URL || "").split(","),
+  ...(process.env.ALLOWED_ORIGINS || "").split(","),
+  process.env.FRONTEND_URL || "",
+]
+  .map(normalizeOrigin)
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin: "https://chat-appilication-sooty.vercel.app",
-    credentials: true,
-  })
-);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+
+    const normalizedRequestOrigin = normalizeOrigin(origin);
+    if (
+      allowedOrigins.length === 0 ||
+      allowedOrigins.includes(normalizedRequestOrigin)
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 const PORT = process.env.PORT || 5000;
 
