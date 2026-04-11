@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { axiosInstance } from "../lib/axios.js";
+import { axiosInstance, SOCKET_BASE_URL } from "../lib/axios.js";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 
@@ -81,7 +81,7 @@ export const useAuthStore = create((set, get) => ({
   connectSocket: () => {
     const { authUser } = get();
     if (!authUser || get().socket?.connected) return;
-    const socket = io("http://localhost:5000", {
+    const socket = io(SOCKET_BASE_URL, {
       query: { userId: authUser._id },
     });
     socket.on("onlineUsers", (usersIds) => {
