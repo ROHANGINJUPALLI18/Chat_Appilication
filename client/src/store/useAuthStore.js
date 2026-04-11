@@ -12,6 +12,8 @@ export const useAuthStore = create((set, get) => ({
   onlineUsers: [],
   socket: null,
 
+  isSocketEnabled: import.meta.env.VITE_ENABLE_SOCKET === "true",
+
   checkAuth: async () => {
     try {
       const res = await axiosInstance.get("/auth/check");
@@ -80,9 +82,11 @@ export const useAuthStore = create((set, get) => ({
 
   connectSocket: () => {
     const { authUser } = get();
-    if (!authUser || get().socket?.connected) return;
+    if (!authUser || !get().isSocketEnabled || get().socket?.connected) return;
     const socket = io(SOCKET_BASE_URL, {
       query: { userId: authUser._id },
+      transports: ["websocket"],
+      autoConnect: false,
     });
     socket.on("onlineUsers", (usersIds) => {
       set({ onlineUsers: usersIds });
