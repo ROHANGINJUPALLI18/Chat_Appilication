@@ -1,43 +1,32 @@
 import mongoose from "mongoose";
 
-const sanitizeMongoUri = (value) => {
-    if (!value) return "";
-    return String(value)
-        .trim()
-        // Remove wrapping quotes often introduced in env dashboards.
-        .replace(/^['\"]+|['\"]+$/g, "");
-};
+const extractMongoUri = () => {
+  let value = String(process.env.MONGODB_URI || "").trim();
 
-const getMongoUri = () => {
-    const rawValue =
-        process.env.MONGODB_URI ||
-        process.env.MONGO_URI ||
-        process.env.MONGODB_URL ||
-        "";
+  // Handle accidental paste of full assignment into Render value field.
+  if (/^MONGODB_URI\s*=\s*/i.test(value)) {
+    value = value.replace(/^MONGODB_URI\s*=\s*/i, "").trim();
+  }
 
-    const uri = sanitizeMongoUri(rawValue);
+  // Remove wrapping quotes if present.
+  value = value.replace(/^['\"]|['\"]$/g, "").trim();
 
-    if (!uri) {
-        throw new Error(
-            "Missing MongoDB URI. Set MONGODB_URI (or MONGO_URI/MONGODB_URL) in environment variables.",
-        );
-    }
-
-    if (!/^mongodb(\+srv)?:\/\//i.test(uri)) {
-        throw new Error(
-            "Invalid MongoDB URI format. It must start with mongodb:// or mongodb+srv://",
-        );
-    }
-
-    return uri;
+  return value;
 };
 
 export const connectDB = async () => {
-    try {
-        const conn = await mongoose.connect(getMongoUri());
-        console.log("MongoDb connected sucessfully "+conn.connection.host);
-    } catch (error) {
-        console.error("MongoDB connection error:", error.message || error);
-        process.exit(1);
+  try {
+    const mongoUri = extractMongoUri();
+    if (!/^mongodb(\+srv)?:\/\//i.test(mongoUri)) {
+      throw new Error(
+        "Invalid MongoDB URI format. It must start with mongodb:// or mongodb+srv://",
+      );
     }
+
+    const conn = await mongoose.connect(mongoUri);
+    console.log("MongoDb connected sucessfully " + conn.connection.host);
+  } catch (error) {
+    console.error("MongoDB connection error:", error.message || error);
+    process.exit(1);
+  }
 };
