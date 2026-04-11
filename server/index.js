@@ -8,6 +8,7 @@ import cors from "cors";
 import { io, server, app } from "./src/lib/Socket.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import fs from "fs";
 
 dotenv.config();
 
@@ -29,10 +30,19 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 
-if (process.env.NODE_ENV === "production") {
-  const clientDistPath = path.join(__dirname, "..", "client", "dist");
+const clientDistCandidates = [
+  path.join(__dirname, "..", "client", "dist"),
+  path.join(process.cwd(), "client", "dist"),
+  path.join(__dirname, "client", "dist"),
+];
+
+const clientDistPath = clientDistCandidates.find((candidate) =>
+  fs.existsSync(path.join(candidate, "index.html")),
+);
+
+if (clientDistPath) {
   app.use(express.static(clientDistPath));
-  app.get("*", (req, res) => {
+  app.get(/^(?!\/api).*/, (req, res) => {
     res.sendFile(path.join(clientDistPath, "index.html"));
   });
 }
