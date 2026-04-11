@@ -24,7 +24,7 @@ CLIENT_URL = https://your-domain.vercel.app
 
 ### 2. Deploy via GitHub
 
-1. Push your code to GitHub
+1. Push your code to GitHub account
 2. Go to https://vercel.com/new
 3. Import your Chat_Clone repository
 4. Select the root directory as the project root
