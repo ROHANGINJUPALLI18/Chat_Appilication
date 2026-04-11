@@ -1,14 +1,12 @@
 {
   "version": 2,
-  "buildCommand": "npm run build",
   "builds": [
     {
-      "src": "server/index.js",
+      "src": "index.js",
       "use": "@vercel/node",
       "config": {
         "includeFiles": [
-          "client/dist/**",
-          "server/src/**"
+          "src/**"
         ]
       }
     }
@@ -16,9 +14,7 @@
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "/server/index.js"
+      "dest": "/index.js"
     }
   ]
 }
-
-

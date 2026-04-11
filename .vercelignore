@@ -2,7 +2,6 @@ node_modules
 .git
 .env
 .env.local
-.env.*.local
 npm-debug.log
 yarn-error.log
 .DS_Store
@@ -13,5 +12,4 @@ coverage
 .next
 client/node_modules
 server/node_modules
-*.md
 .gitignore

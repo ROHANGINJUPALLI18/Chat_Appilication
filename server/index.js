@@ -6,22 +6,27 @@ import { connectDB } from "./src/lib/db.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { io, server, app } from "./src/lib/Socket.js";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs";
 
 dotenv.config();
 
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
 
 const PORT = process.env.PORT || 5000;
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
@@ -30,22 +35,13 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 
-const clientDistCandidates = [
-  path.join(__dirname, "..", "client", "dist"),
-  path.join(process.cwd(), "client", "dist"),
-  path.join(__dirname, "client", "dist"),
-];
+app.get("/", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "chat-clone-api" });
+});
 
-const clientDistPath = clientDistCandidates.find((candidate) =>
-  fs.existsSync(path.join(candidate, "index.html")),
-);
-
-if (clientDistPath) {
-  app.use(express.static(clientDistPath));
-  app.get(/^(?!\/api).*/, (req, res) => {
-    res.sendFile(path.join(clientDistPath, "index.html"));
-  });
-}
+app.use((_req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
 
 if (process.env.VERCEL) {
   connectDB().catch((error) => {
