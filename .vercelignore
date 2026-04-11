@@ -13,7 +13,5 @@ coverage
 .next
 client/node_modules
 server/node_modules
-client/src
-server/src
 *.md
 .gitignore

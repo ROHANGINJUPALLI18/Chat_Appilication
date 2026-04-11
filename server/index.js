@@ -35,7 +35,15 @@ if (process.env.NODE_ENV === "production") {
   });
 }
 
-server.listen(PORT, async () => {
-  console.log(`Server is running on port ${PORT}`);
-  await connectDB();
-});
+if (process.env.VERCEL) {
+  connectDB().catch((error) => {
+    console.error("Database connection failed on Vercel:", error);
+  });
+} else {
+  server.listen(PORT, async () => {
+    console.log(`Server is running on port ${PORT}`);
+    await connectDB();
+  });
+}
+
+export default app;
